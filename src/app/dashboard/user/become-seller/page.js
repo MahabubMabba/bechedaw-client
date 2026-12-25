@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, ErrorState, Skeleton } from "@/components/ui/card";
 import { Field, Input, Textarea } from "@/components/ui/input";
 import { apiFetch, uploadFile } from "@/lib/api";
-import { formatDateTime } from "@/lib/utils";
+import { formatDateTime, onImageError, resolveImage } from "@/lib/utils";
 
 const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
 const DOCUMENT_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"];
@@ -306,7 +306,7 @@ export default function BecomeSellerPage() {
                 {form.nidOrDocument ? (
                   <div className="flex flex-col gap-4 rounded-[var(--radius)] border border-success/35 bg-success-soft/40 p-4 sm:flex-row sm:items-center">
                     {isImageUrl(form.nidOrDocument) ? (
-                      <img src={form.nidOrDocument} alt="Uploaded verification document" className="h-24 w-36 shrink-0 rounded-[calc(var(--radius)-2px)] border border-border object-cover" />
+                      <img src={resolveImage(form.nidOrDocument)} alt="Uploaded verification document" onError={onImageError()} className="h-24 w-36 shrink-0 rounded-[calc(var(--radius)-2px)] border border-border object-cover" />
                     ) : (
                       <span className="grid h-24 w-36 shrink-0 place-items-center rounded-[calc(var(--radius)-2px)] border border-border bg-card text-primary">
                         <FileText className="size-8" aria-hidden="true" />

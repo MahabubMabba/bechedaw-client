@@ -6,7 +6,7 @@ import { ArrowUp, Heart, MessageCircle, RotateCcw, Sparkles, X } from "lucide-re
 import { useWishlist } from "@/components/wishlist-provider";
 import { publicFetch } from "@/lib/api";
 import { SUGGESTED_PROMPTS } from "@/lib/constants";
-import { cn, formatPrice, conditionLabel } from "@/lib/utils";
+import { cn, formatPrice, conditionLabel, onImageError, resolveImage } from "@/lib/utils";
 
 function newId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -24,8 +24,9 @@ function ListingMiniCard({ listing, onNavigate }) {
         className="flex min-w-0 flex-1 items-center gap-3"
       >
         <img
-          src={listing.images?.[0] || "/placeholder.svg"}
+          src={resolveImage(listing.images?.[0])}
           alt={listing.title}
+          onError={onImageError()}
           className="size-14 shrink-0 rounded-[calc(var(--radius)-7px)] bg-muted object-cover"
           loading="lazy"
         />

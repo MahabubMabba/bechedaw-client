@@ -19,8 +19,10 @@ import {
   formatDate,
   formatDateTime,
   formatPrice,
+  onImageError,
   ORDER_STATUS_LABELS,
   PAYMENT_STATUS_LABELS,
+  resolveImage,
   statusLabel,
 } from "@/lib/utils";
 
@@ -230,8 +232,9 @@ function SellerSalesContent() {
                   {/* Item + order */}
                   <div className="flex min-w-0 flex-1 gap-4">
                     <img
-                      src={order.listing?.image || "/placeholder.svg"}
+                      src={resolveImage(order.listing?.image)}
                       alt=""
+                      onError={onImageError()}
                       className="size-20 shrink-0 rounded-[calc(var(--radius)-2px)] border border-border object-cover sm:size-24"
                     />
                     <div className="min-w-0 flex-1">

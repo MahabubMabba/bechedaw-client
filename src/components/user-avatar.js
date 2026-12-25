@@ -1,9 +1,9 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { cn, getInitials } from "@/lib/utils";
+import { cn, getInitials, resolveImage } from "@/lib/utils";
 
 export function avatarSrc(user) {
   if (!user) return "";
-  return user.profileImage || user.image || "";
+  return resolveImage(user.profileImage || user.image || "", "");
 }
 
 export default function UserAvatar({ user, className, fallbackClassName }) {

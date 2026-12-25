@@ -31,6 +31,8 @@ import {
   formatDate,
   formatDateTime,
   formatPrice,
+  onImageError,
+  resolveImage,
   LISTING_STATUS_LABELS,
   ORDER_STATUS_LABELS,
   PAYMENT_STATUS_LABELS,
@@ -267,7 +269,7 @@ function ApplicationsPanel({ initialStatus }) {
                           className="group mt-2 block overflow-hidden rounded-[calc(var(--radius)-4px)] border border-border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           {isImageUrl(application.nidOrDocument) ? (
-                            <img src={application.nidOrDocument} alt="Verification document" className="h-32 w-full object-cover transition-transform group-hover:scale-[1.02]" />
+                            <img src={resolveImage(application.nidOrDocument)} alt="Verification document" onError={onImageError()} className="h-32 w-full object-cover transition-transform group-hover:scale-[1.02]" />
                           ) : (
                             <span className="flex h-32 flex-col items-center justify-center gap-1.5 text-primary">
                               <FileText className="size-8" aria-hidden="true" />
@@ -625,7 +627,7 @@ function SellersPanel({ initialSearch }) {
                   <ul className="max-h-64 divide-y divide-border overflow-y-auto rounded-[var(--radius)] border border-border">
                     {detail.listings.map((listing) => (
                       <li key={listing.id} className="flex items-center gap-3 px-3 py-2.5 text-sm">
-                        <img src={listing.images?.[0] || "/placeholder.svg"} alt="" className="size-10 shrink-0 rounded-[calc(var(--radius)-6px)] border border-border object-cover" />
+                        <img src={resolveImage(listing.images?.[0])} alt="" onError={onImageError()} className="size-10 shrink-0 rounded-[calc(var(--radius)-6px)] border border-border object-cover" />
                         <div className="min-w-0 flex-1">
                           <p className="truncate font-medium text-foreground">{listing.title}</p>
                           <p className="text-xs text-muted-foreground">

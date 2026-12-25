@@ -7,7 +7,7 @@ import PageHeader from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, ErrorState, Skeleton } from "@/components/ui/card";
 import { apiFetch } from "@/lib/api";
-import { cn, formatDate } from "@/lib/utils";
+import { cn, formatDate, onImageError, resolveImage } from "@/lib/utils";
 
 export default function BuyerReviewsPage() {
   const [items, setItems] = useState([]);
@@ -97,8 +97,9 @@ export default function BuyerReviewsPage() {
             <li key={review.id} className="surface flex flex-col gap-4 p-5">
               <div className="flex items-start gap-4">
                 <img
-                  src={review.listingImage || "/placeholder.svg"}
+                  src={resolveImage(review.listingImage)}
                   alt=""
+                  onError={onImageError()}
                   className="size-16 shrink-0 rounded-[calc(var(--radius)-2px)] border border-border object-cover"
                 />
                 <div className="min-w-0 flex-1">

@@ -1,18 +1,27 @@
 import { authClient } from "./auth-client";
 
+const PRODUCTION_API_URL = "https://bechedaw-server-five.vercel.app/api";
+
 function normalizeApiBaseUrl(url) {
   const cleanUrl = (url || "").trim().replace(/\/+$/, "");
   if (!cleanUrl) return "";
   return cleanUrl.endsWith("/api") ? cleanUrl : `${cleanUrl}/api`;
 }
 
+function isLocalUrl(url) {
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(url);
+}
+
 function getApiUrl() {
   if (typeof window !== "undefined") {
     const isLocalHost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
     if (isLocalHost) return "http://localhost:5000/api";
+    const envUrl = normalizeApiBaseUrl(process.env.NEXT_PUBLIC_API_URL);
+    if (envUrl && !isLocalUrl(envUrl)) return envUrl;
+    return PRODUCTION_API_URL;
   }
   const envUrl = normalizeApiBaseUrl(process.env.NEXT_PUBLIC_API_URL);
-  return envUrl || "https://bechedaw-server-five.vercel.app/api";
+  return envUrl || PRODUCTION_API_URL;
 }
 
 export function buildApiUrl(path) {

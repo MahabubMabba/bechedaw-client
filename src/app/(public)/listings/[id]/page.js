@@ -25,7 +25,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, Skeleton } from "@/components/ui/card";
 import { publicFetch } from "@/lib/api";
-import { cn, conditionLabel, formatDate, formatPrice, truncate } from "@/lib/utils";
+import { cn, conditionLabel, formatDate, formatPrice, onImageError, resolveImage, truncate } from "@/lib/utils";
 
 export default function ListingDetailPage() {
   const params = useParams();
@@ -193,7 +193,7 @@ export default function ListingDetailPage() {
           {/* Gallery */}
           <div className="min-w-0 space-y-4">
             <div className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] border border-border bg-muted shadow-[var(--shadow-card)]">
-              <img src={images[activeImage] || images[0]} alt={listing.title} className="size-full object-cover" />
+              <img src={resolveImage(images[activeImage] || images[0])} alt={listing.title} onError={onImageError()} className="size-full object-cover" />
               <div className="absolute left-4 top-4 flex flex-wrap gap-2">
                 <Badge variant="glass">{conditionLabel(listing.condition)}</Badge>
                 {listing.isFeatured ? <Badge className="border-transparent bg-[#e7d6a8] text-[#4d3c12]">Featured</Badge> : null}
@@ -221,7 +221,7 @@ export default function ListingDetailPage() {
                       index === activeImage ? "border-accent ring-2 ring-accent/25" : "border-transparent opacity-75 hover:opacity-100"
                     )}
                   >
-                    <img src={image} alt="" className="size-full object-cover" />
+                    <img src={resolveImage(image)} alt="" onError={onImageError()} className="size-full object-cover" />
                   </button>
                 ))}
               </div>
@@ -341,7 +341,7 @@ export default function ListingDetailPage() {
                 <div className="flex items-start gap-4">
                   <span className="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-accent-soft font-display text-lg font-semibold text-primary">
                     {seller.profileImage ? (
-                      <img src={seller.profileImage} alt="" className="size-full object-cover" />
+                      <img src={resolveImage(seller.profileImage)} alt="" onError={onImageError()} className="size-full object-cover" />
                     ) : (
                       (seller.name || "S").charAt(0).toUpperCase()
                     )}

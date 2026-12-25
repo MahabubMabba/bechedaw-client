@@ -15,7 +15,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { apiFetch } from "@/lib/api";
-import { conditionLabel, formatDate, formatDateTime, formatPrice, LISTING_STATUS_LABELS, statusLabel } from "@/lib/utils";
+import { conditionLabel, formatDate, formatDateTime, formatPrice, LISTING_STATUS_LABELS, onImageError, resolveImage, statusLabel } from "@/lib/utils";
 
 const STATUS_TABS = [
   { value: "all", label: "All listings" },
@@ -315,8 +315,9 @@ function AdminListingsContent() {
                     className="block shrink-0 overflow-hidden rounded-[var(--radius)] border border-border bg-muted sm:size-36"
                   >
                     <img
-                      src={listing.images?.[0] || "/placeholder.svg"}
+                      src={resolveImage(listing.images?.[0])}
                       alt=""
+                      onError={onImageError()}
                       className="aspect-[4/3] w-full object-cover sm:size-full sm:aspect-auto"
                     />
                   </Link>

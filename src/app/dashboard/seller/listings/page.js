@@ -16,7 +16,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TBody, TD, TH, THead, TR, Table, TableWrapper } from "@/components/ui/table";
 import { apiFetch } from "@/lib/api";
-import { formatDate, formatPrice, LISTING_STATUS_LABELS, statusLabel } from "@/lib/utils";
+import { formatDate, formatPrice, LISTING_STATUS_LABELS, onImageError, resolveImage, statusLabel } from "@/lib/utils";
 
 const STATUS_TABS = [
   { value: "all", label: "All" },
@@ -229,8 +229,9 @@ function SellerListingsContent() {
                     <TD className="min-w-[16rem] max-w-[22rem]">
                       <div className="flex items-center gap-3">
                         <img
-                          src={listing.images?.[0] || "/placeholder.svg"}
+                          src={resolveImage(listing.images?.[0])}
                           alt=""
+                          onError={onImageError()}
                           className="size-14 shrink-0 rounded-[calc(var(--radius)-5px)] border border-border object-cover"
                         />
                         <div className="min-w-0">

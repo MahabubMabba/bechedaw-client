@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/card";
 import { publicFetch } from "@/lib/api";
-import { cn, conditionLabel, formatPrice, truncate } from "@/lib/utils";
+import { cn, conditionLabel, formatPrice, onImageError, resolveImage, truncate } from "@/lib/utils";
 
 const POPULAR_SEARCHES = ["Camera", "Laptop", "Armchair", "Bicycle", "Books", "Guitar"];
 
@@ -150,8 +150,9 @@ function HeroTile({ listing, className }) {
       )}
     >
       <img
-        src={listing.images?.[0] || "/placeholder.svg"}
+        src={resolveImage(listing.images?.[0])}
         alt={listing.title}
+        onError={onImageError()}
         className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.05]"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
@@ -360,7 +361,7 @@ export default function HomePage() {
                   >
                     <span className="relative size-14 shrink-0 overflow-hidden rounded-[calc(var(--radius)-5px)] bg-accent-soft">
                       {category.image ? (
-                        <img src={category.image} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                        <img src={resolveImage(category.image)} alt="" loading="lazy" onError={onImageError()} className="size-full object-cover transition-transform duration-500 group-hover:scale-105" />
                       ) : (
                         <span className="grid size-full place-items-center font-display text-xl font-semibold text-primary">{category.name.charAt(0)}</span>
                       )}

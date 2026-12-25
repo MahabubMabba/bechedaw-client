@@ -21,6 +21,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, ErrorState, 
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { apiFetch, publicFetch, uploadFile } from "@/lib/api";
 import { CONDITIONS } from "@/lib/constants";
+import { onImageError, resolveImage } from "@/lib/utils";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_IMAGES = 5;
@@ -37,7 +38,7 @@ const EMPTY_FORM = {
 
 function isImageUrl(value) {
   if (typeof value !== "string") return false;
-  if (value.startsWith("/uploads/")) return true;
+  if (value.startsWith("/uploads/") || value.startsWith("/api/uploads/")) return true;
   try {
     const url = new URL(value);
     return url.protocol === "http:" || url.protocol === "https:";
@@ -485,7 +486,7 @@ export default function ListingForm({ mode = "create", listingId = null }) {
                 <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                   {images.map((image, index) => (
                     <li key={`${image}-${index}`} className="group relative overflow-hidden rounded-[var(--radius)] border border-border bg-muted">
-                      <img src={image} alt={`Listing photo ${index + 1}`} className="aspect-[4/3] w-full object-cover" />
+                      <img src={resolveImage(image)} alt={`Listing photo ${index + 1}`} onError={onImageError()} className="aspect-[4/3] w-full object-cover" />
                       {index === 0 ? (
                         <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary-foreground">
                           <Star className="size-3 fill-current" aria-hidden="true" /> Cover

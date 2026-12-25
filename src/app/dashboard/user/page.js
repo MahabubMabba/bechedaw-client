@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, EmptyState, ErrorState, Skeleton } from "@/components/ui/card";
 import { TBody, TD, TH, THead, TR, Table, TableWrapper } from "@/components/ui/table";
 import { apiFetch } from "@/lib/api";
-import { formatDate, formatPrice, ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS, statusLabel } from "@/lib/utils";
+import { formatDate, formatPrice, onImageError, ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS, resolveImage, statusLabel } from "@/lib/utils";
 
 function Stars({ rating }) {
   return (
@@ -158,8 +158,9 @@ export default function BuyerOverviewPage() {
                             <TD className="max-w-[16rem]">
                               <Link href={`/dashboard/user/orders/${order.id}`} className="flex items-center gap-3 group">
                                 <img
-                                  src={order.listing?.image || "/placeholder.svg"}
+                                  src={resolveImage(order.listing?.image)}
                                   alt=""
+                                  onError={onImageError()}
                                   className="size-11 shrink-0 rounded-[calc(var(--radius)-5px)] border border-border object-cover"
                                 />
                                 <span className="min-w-0">

@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, Skeleton } from "@/components/ui/card";
 import { Field, Input, Textarea } from "@/components/ui/input";
 import { apiFetch, publicFetch } from "@/lib/api";
-import { conditionLabel, formatPrice } from "@/lib/utils";
+import { conditionLabel, formatPrice, onImageError, resolveImage } from "@/lib/utils";
 
 const INITIAL_SHIPPING = { fullName: "", phone: "", address: "", city: "", postalCode: "", notes: "" };
 
@@ -330,8 +330,9 @@ export default function CheckoutPage() {
               <h2 className="font-display text-xl font-semibold">Order summary</h2>
               <div className="flex gap-4">
                 <img
-                  src={listing.images?.[0] || "/placeholder.svg"}
+                  src={resolveImage(listing.images?.[0])}
                   alt={listing.title}
+                  onError={onImageError()}
                   className="size-24 shrink-0 rounded-[calc(var(--radius)-2px)] border border-border object-cover"
                 />
                 <div className="min-w-0">

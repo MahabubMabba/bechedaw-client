@@ -29,8 +29,10 @@ import {
   conditionLabel,
   formatDateTime,
   formatPrice,
+  onImageError,
   ORDER_STATUS_LABELS,
   PAYMENT_STATUS_LABELS,
+  resolveImage,
   statusLabel,
 } from "@/lib/utils";
 
@@ -299,8 +301,9 @@ export default function BuyerOrderDetailPage() {
             <CardContent>
               <div className="flex flex-col gap-4 sm:flex-row">
                 <img
-                  src={order.listing?.image || "/placeholder.svg"}
+                  src={resolveImage(order.listing?.image)}
                   alt={order.listing?.title || "Ordered item"}
+                  onError={onImageError()}
                   className="aspect-[4/3] w-full shrink-0 rounded-[var(--radius)] border border-border object-cover sm:size-32 sm:aspect-auto"
                 />
                 <div className="min-w-0 flex-1">

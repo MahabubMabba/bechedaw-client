@@ -5,7 +5,7 @@ import { Heart, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/card";
 import { useWishlist } from "@/components/wishlist-provider";
-import { cn, conditionLabel, formatPrice } from "@/lib/utils";
+import { cn, conditionLabel, formatPrice, onImageError, resolveImage } from "@/lib/utils";
 
 export default function ListingCard({ listing, className, showWishlist = true }) {
   const { isSaved, toggle } = useWishlist();
@@ -23,9 +23,10 @@ export default function ListingCard({ listing, className, showWishlist = true })
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-muted">
         <img
-          src={listing.images?.[0] || "/placeholder.svg"}
+          src={resolveImage(listing.images?.[0])}
           alt={listing.title}
           loading="lazy"
+          onError={onImageError()}
           className={cn(
             "size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]",
             unavailable && "opacity-70 grayscale-[35%]"

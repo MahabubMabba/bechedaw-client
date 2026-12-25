@@ -106,10 +106,43 @@ export function dashboardPathForRole(user) {
   return "/dashboard/user";
 }
 
+const PRODUCTION_SERVER_ORIGIN = "https://bechedaw-server-five.vercel.app";
+
+function getServerOrigin() {
+  if (typeof window !== "undefined") {
+    const isLocalHost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+    if (isLocalHost) return "http://localhost:5000";
+    const envUrl = (process.env.NEXT_PUBLIC_API_URL || "").trim().replace(/\/+$/, "").replace(/\/api$/, "");
+    if (envUrl && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(envUrl)) return envUrl;
+    return PRODUCTION_SERVER_ORIGIN;
+  }
+  const envUrl = (process.env.NEXT_PUBLIC_API_URL || "").trim().replace(/\/+$/, "").replace(/\/api$/, "");
+  return envUrl || PRODUCTION_SERVER_ORIGIN;
+}
+
 export function resolveImage(src, fallback = "/placeholder.svg") {
-  if (!src) return fallback;
-  if (typeof src !== "string") return fallback;
-  return src;
+  if (!src || typeof src !== "string") return fallback;
+  const trimmed = src.trim();
+  if (!trimmed) return fallback;
+  if (trimmed.startsWith("/uploads/") || trimmed.startsWith("/api/uploads/")) {
+    return `${getServerOrigin()}${trimmed}`;
+  }
+  if (typeof window !== "undefined") {
+    const isLocalHost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+    if (!isLocalHost && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(trimmed)) {
+      return trimmed.replace(/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i, getServerOrigin());
+    }
+  }
+  return trimmed;
+}
+
+export function onImageError(fallback = "/placeholder.svg") {
+  return (event) => {
+    const img = event.currentTarget;
+    if (img.dataset.fallbackApplied) return;
+    img.dataset.fallbackApplied = "1";
+    img.src = fallback;
+  };
 }
 
 export function truncate(text = "", length = 120) {

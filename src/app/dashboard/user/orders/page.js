@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, EmptyState, ErrorState, Skeleton } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { apiFetch } from "@/lib/api";
-import { formatDate, formatPrice, ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS, statusLabel } from "@/lib/utils";
+import { formatDate, formatPrice, onImageError, ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS, resolveImage, statusLabel } from "@/lib/utils";
 
 const STATUS_TABS = [
   { value: "all", label: "All orders" },
@@ -155,8 +155,9 @@ export default function BuyerOrdersPage() {
               <li key={order.id} className="surface flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-5">
                 <Link href={`/dashboard/user/orders/${order.id}`} className="flex min-w-0 flex-1 items-center gap-4">
                   <img
-                    src={order.listing?.image || "/placeholder.svg"}
+                    src={resolveImage(order.listing?.image)}
                     alt=""
+                    onError={onImageError()}
                     className="size-20 shrink-0 rounded-[calc(var(--radius)-2px)] border border-border object-cover"
                   />
                   <div className="min-w-0">

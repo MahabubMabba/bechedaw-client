@@ -13,7 +13,7 @@ import { Field, Input, Textarea } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { TBody, TD, TH, THead, TR, Table, TableWrapper } from "@/components/ui/table";
 import { apiFetch, uploadFile } from "@/lib/api";
-import { formatDate } from "@/lib/utils";
+import { formatDate, onImageError, resolveImage } from "@/lib/utils";
 
 const EMPTY_FORM = { name: "", description: "", image: "", isActive: true };
 
@@ -245,7 +245,7 @@ export default function AdminCategoriesPage() {
                     <div className="flex items-center gap-3">
                       <span className="size-10 shrink-0 overflow-hidden rounded-[calc(var(--radius)-6px)] border border-border bg-accent-soft">
                         {category.image ? (
-                          <img src={category.image} alt="" className="size-full object-cover" />
+                          <img src={resolveImage(category.image)} alt="" onError={onImageError()} className="size-full object-cover" />
                         ) : (
                           <span className="grid size-full place-items-center font-display text-base font-semibold text-primary">
                             {category.name.charAt(0).toUpperCase()}
@@ -381,8 +381,9 @@ export default function AdminCategoriesPage() {
               </div>
               {form.image ? (
                 <img
-                  src={form.image}
+                  src={resolveImage(form.image)}
                   alt="Category preview"
+                  onError={onImageError()}
                   className="mt-2 h-24 w-36 rounded-[calc(var(--radius)-4px)] border border-border object-cover"
                 />
               ) : null}

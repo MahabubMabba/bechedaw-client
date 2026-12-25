@@ -6,6 +6,7 @@ import { ArrowUpRight, FolderOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/card";
 import { publicFetch } from "@/lib/api";
+import { onImageError, resolveImage } from "@/lib/utils";
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState([]);
@@ -77,9 +78,10 @@ export default function CategoriesPage() {
                 <div className="relative aspect-[16/9] overflow-hidden bg-accent-soft">
                   {category.image ? (
                     <img
-                      src={category.image}
+                      src={resolveImage(category.image)}
                       alt=""
                       loading="lazy"
+                      onError={onImageError()}
                       className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                   ) : (

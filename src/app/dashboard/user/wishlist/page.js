@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/card";
 import { apiFetch } from "@/lib/api";
-import { conditionLabel, formatPrice } from "@/lib/utils";
+import { conditionLabel, formatPrice, onImageError, resolveImage } from "@/lib/utils";
 
 function isAvailable(listing) {
   return listing.status === "approved" && listing.isActive;
@@ -116,7 +116,7 @@ export default function BuyerWishlistPage() {
                 {unavailable.map((listing) => (
                   <li key={listing.id} className="surface flex items-center gap-4 p-3">
                     <Link href={`/listings/${listing.id}`} className="relative size-20 shrink-0 overflow-hidden rounded-[calc(var(--radius)-2px)] border border-border bg-muted">
-                      <img src={listing.images?.[0] || "/placeholder.svg"} alt="" className="size-full object-cover opacity-70 grayscale" />
+                      <img src={resolveImage(listing.images?.[0])} alt="" onError={onImageError()} className="size-full object-cover opacity-70 grayscale" />
                     </Link>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
