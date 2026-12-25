@@ -26,47 +26,54 @@ function PaymentSuccessContent() {
   const timerRef = useRef(null);
 
   const loadOrder = useCallback(async () => {
-    if (!orderId) return null;
+    if (!orderId && !sessionId) return null;
     try {
-      const result = await apiFetch(`/api/orders/${orderId}`);
+      let result;
+      if (sessionId) {
+        result = await apiFetch("/api/payments/verify-session", {
+          method: "POST",
+          body: { sessionId, ...(orderId ? { orderId } : {}) },
+        });
+      } else {
+        result = await apiFetch(`/api/orders/${orderId}`);
+      }
       setOrder(result.order);
       setError("");
       return result.order;
     } catch (requestError) {
-      setError(requestError?.message || "Could not load this order.");
+      setError(requestError?.message || "Could not verify this payment.");
       return null;
     } finally {
       setLoading(false);
     }
-  }, [orderId]);
+  }, [orderId, sessionId]);
 
   useEffect(() => {
-    if (authPending || !isAuthenticated || !orderId) {
+    if (authPending || !isAuthenticated || (!orderId && !sessionId)) {
       if (!authPending && !isAuthenticated) setLoading(false);
       return undefined;
     }
     let cancelled = false;
     let attempt = 0;
 
-    async function poll() {
+    async function verifyAndPoll() {
       const current = await loadOrder();
       if (cancelled) return;
       attempt += 1;
       setAttempts(attempt);
-      // Stop polling once Stripe's webhook has settled the order.
       const settled = current && ["paid", "refunded"].includes(current.paymentStatus);
       const finalFailure = current && ["cancelled"].includes(current.status);
-      if (!settled && !finalFailure && attempt < MAX_ATTEMPTS) {
-        timerRef.current = setTimeout(poll, POLL_INTERVAL);
+      if (!settled && !finalFailure && attempt < 4) {
+        timerRef.current = setTimeout(verifyAndPoll, POLL_INTERVAL);
       }
     }
 
-    poll();
+    verifyAndPoll();
     return () => {
       cancelled = true;
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [authPending, isAuthenticated, orderId, loadOrder]);
+  }, [authPending, isAuthenticated, orderId, sessionId, loadOrder]);
 
   if (authPending || (isAuthenticated && loading && orderId)) {
     return (
@@ -174,7 +181,7 @@ function PaymentSuccessContent() {
               ? "The item became unavailable before your payment was confirmed, so this payment was refunded automatically."
               : failed
                 ? "This checkout was cancelled or expired before payment completed. You have not been charged."
-                : "We're waiting for Stripe to confirm the payment with our server. This page checks the real order status — it never marks an order as paid on its own."}
+                : "We're verifying your payment directly with Stripe on our server. This page never marks an order as paid on its own."}
         </p>
         {waiting ? (
           <p className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-medium text-muted-foreground">
@@ -232,7 +239,7 @@ function PaymentSuccessContent() {
 
       <div className="flex items-center gap-2 border-t border-border bg-secondary/50 px-6 py-3 text-xs text-muted-foreground">
         <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
-        Orders are only marked paid by a signature-verified Stripe webhook on our server.
+        Orders are only marked paid after our server verifies the Checkout Session directly with Stripe.
       </div>
     </Card>
   );
