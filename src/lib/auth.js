@@ -6,10 +6,34 @@ import { getMongoDb } from "./mongo";
 
 const db = await getMongoDb();
 
-const trustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS || process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000")
-  .split(",")
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+function normalizeOrigin(value) {
+  if (!value || typeof value !== "string") return "";
+  const trimmed = value.trim().replace(/\/+$/, "");
+  if (!trimmed) return "";
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) return trimmed;
+  return `https://${trimmed}`;
+}
+
+const authBaseUrl =
+  normalizeOrigin(process.env.BETTER_AUTH_URL) ||
+  normalizeOrigin(process.env.NEXT_PUBLIC_APP_URL) ||
+  normalizeOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL) ||
+  normalizeOrigin(process.env.VERCEL_URL) ||
+  "http://localhost:3000";
+
+const trustedOrigins = [
+  ...new Set(
+    [
+      ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS || "").split(","),
+      authBaseUrl,
+      process.env.NEXT_PUBLIC_APP_URL || "",
+      process.env.VERCEL_PROJECT_PRODUCTION_URL || "",
+      process.env.VERCEL_URL || "",
+    ]
+      .map(normalizeOrigin)
+      .filter(Boolean)
+  ),
+];
 
 const socialProviders = {};
 if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
@@ -21,7 +45,7 @@ if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
 
 export const auth = betterAuth({
   appName: "Bechedaw.com",
-  baseURL: process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+  baseURL: authBaseUrl,
   secret: process.env.BETTER_AUTH_SECRET,
   trustedOrigins,
   database: mongodbAdapter(db, { usePlural: true }),

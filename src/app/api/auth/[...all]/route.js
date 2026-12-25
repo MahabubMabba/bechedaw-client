@@ -177,6 +177,7 @@ async function handleSignUp(request) {
   }
 
   const headers = new Headers(response.headers);
+  headers.delete("content-length");
   return Response.json(payload ?? {}, { status: response.status, headers });
 }
 
