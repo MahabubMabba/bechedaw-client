@@ -132,8 +132,15 @@ export default function ListingForm({ mode = "create", listingId = null }) {
 
   const categoryOptions = useMemo(() => {
     // Keep the listing's current category selectable even if it was later deactivated.
-    const list = [...categories];
-    if (form.categoryId && !list.some((category) => category.id === form.categoryId)) {
+    const seen = new Set();
+    const list = [];
+    for (const category of categories) {
+      const key = category.id || category._id;
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      list.push(category);
+    }
+    if (form.categoryId && !seen.has(form.categoryId)) {
       list.unshift({ id: form.categoryId, name: "Current category", isInactive: true });
     }
     return list;
@@ -405,7 +412,7 @@ export default function ListingForm({ mode = "create", listingId = null }) {
                       {categoryOptions.length ? "Choose a category…" : "No categories available yet"}
                     </option>
                     {categoryOptions.map((category) => (
-                      <option key={category.id} value={category.id}>
+                      <option key={category.id || category._id} value={category.id || category._id}>
                         {category.name}
                         {category.isInactive ? " (inactive)" : ""}
                       </option>

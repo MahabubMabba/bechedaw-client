@@ -97,7 +97,11 @@ export default function DashboardShell({ children }) {
 
   // If /api/users/me is slow or unreachable, fall back to the session user after a short grace period.
   useEffect(() => {
-    if (isPending || !isAuthenticated || isFresh) return undefined;
+    if (!isAuthenticated || isFresh) {
+      setGraceExpired(false);
+      return undefined;
+    }
+    if (isPending) return undefined;
     const timer = setTimeout(() => setGraceExpired(true), 4000);
     return () => clearTimeout(timer);
   }, [isPending, isAuthenticated, isFresh]);

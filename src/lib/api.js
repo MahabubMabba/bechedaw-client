@@ -1,6 +1,15 @@
 import { authClient } from "./auth-client";
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/+$/, "");
+function getApiUrl() {
+  const envUrl = (process.env.NEXT_PUBLIC_API_URL || "").trim().replace(/\/+$/, "");
+  if (typeof window !== "undefined") {
+    const isLocalHost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+    if (isLocalHost) return "http://localhost:5000";
+  }
+  return envUrl || "https://bechedaw-server-five.vercel.app";
+}
+
+export const API_URL = getApiUrl();
 
 export class ApiError extends Error {
   constructor(message, status = 0, data = null) {
@@ -66,7 +75,7 @@ export async function apiFetch(path, { method = "GET", body, headers = {}, auth 
 
   let response;
   try {
-    response = await fetch(`${API_URL}${path}`, {
+    response = await fetch(`${getApiUrl()}${path}`, {
       method,
       headers: requestHeaders,
       body: requestBody,
@@ -96,7 +105,7 @@ export async function publicFetch(path, { method = "GET", body, headers = {}, si
   }
   let response;
   try {
-    response = await fetch(`${API_URL}${path}`, { method, headers: requestHeaders, body: requestBody, cache: "no-store", signal });
+    response = await fetch(`${getApiUrl()}${path}`, { method, headers: requestHeaders, body: requestBody, cache: "no-store", signal });
   } catch (error) {
     if (error.name === "AbortError") throw error;
     throw new ApiError("Cannot reach the Bechedaw server. Check your connection and try again.", 0);
