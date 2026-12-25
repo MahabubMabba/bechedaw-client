@@ -1,12 +1,25 @@
 import { authClient } from "./auth-client";
 
+function normalizeApiBaseUrl(url) {
+  const cleanUrl = (url || "").trim().replace(/\/+$/, "");
+  if (!cleanUrl) return "";
+  return cleanUrl.endsWith("/api") ? cleanUrl : `${cleanUrl}/api`;
+}
+
 function getApiUrl() {
-  const envUrl = (process.env.NEXT_PUBLIC_API_URL || "").trim().replace(/\/+$/, "");
   if (typeof window !== "undefined") {
     const isLocalHost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-    if (isLocalHost) return "http://localhost:5000";
+    if (isLocalHost) return "http://localhost:5000/api";
   }
-  return envUrl || "https://bechedaw-server-five.vercel.app";
+  const envUrl = normalizeApiBaseUrl(process.env.NEXT_PUBLIC_API_URL);
+  return envUrl || "https://bechedaw-server-five.vercel.app/api";
+}
+
+export function buildApiUrl(path) {
+  const baseUrl = getApiUrl();
+  const cleanPath = String(path || "").startsWith("/") ? String(path) : `/${String(path || "")}`;
+  const pathWithoutApi = cleanPath === "/api" ? "" : cleanPath.replace(/^\/api(?=\/|$)/, "");
+  return `${baseUrl}${pathWithoutApi}`;
 }
 
 export const API_URL = getApiUrl();
@@ -75,7 +88,7 @@ export async function apiFetch(path, { method = "GET", body, headers = {}, auth 
 
   let response;
   try {
-    response = await fetch(`${getApiUrl()}${path}`, {
+    response = await fetch(buildApiUrl(path), {
       method,
       headers: requestHeaders,
       body: requestBody,
@@ -105,7 +118,7 @@ export async function publicFetch(path, { method = "GET", body, headers = {}, si
   }
   let response;
   try {
-    response = await fetch(`${getApiUrl()}${path}`, { method, headers: requestHeaders, body: requestBody, cache: "no-store", signal });
+    response = await fetch(buildApiUrl(path), { method, headers: requestHeaders, body: requestBody, cache: "no-store", signal });
   } catch (error) {
     if (error.name === "AbortError") throw error;
     throw new ApiError("Cannot reach the Bechedaw server. Check your connection and try again.", 0);
